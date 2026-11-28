@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard (Demo) — DibeNi Premier Group LTD</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body style="background:var(--ivory)">
+
+<header class="solid">
+  <div class="wrap nav">
+    <a class="brand" href="index.html">
+      <img src="assets/img/logo.png" alt="DibeNi Premier Group LTD logo">
+      <span><span class="bname">DiBENi</span><span class="bsub">Premier Group LTD</span></span>
+    </a>
+    <nav class="links">
+      <a href="index.html">View Website</a>
+      <a href="check-availability.html">Property Search</a>
+      <a class="cta" href="admin.html">Admin Demo</a>
+    </nav>
+  </div>
+</header>
+
+<div class="adm-wrap">
+  <div class="adm-bar">
+    <h1>Property <em>Dashboard</em></h1>
+    <button class="mini-btn" id="resetBtn" type="button">Reset Demonstration Data</button>
+  </div>
+
+  <div class="demo-note" style="margin:0 0 26px"><strong>Demonstration dashboard.</strong> This page shows how the DibeNi team will manage the property search: mark listings available, reserved or sold, update prices, add new listings (land, houses, apartments, commercial, for sale or for rent), and set the development's selling status. Changes save in this browser only, and the public search reads the same data, so a change here shows there straight away on this device. A live version would save to the company's own system.</div>
+
+  <div class="stat-chips" id="statChips"></div>
+
+  <div class="adm-card">
+    <h2>Listings</h2>
+    <div style="overflow-x:auto">
+    <table class="adm-table">
+      <thead><tr><th>Listing</th><th>Type</th><th>Sale / Rent</th><th>Location</th><th>Beds</th><th>Price</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="plotsBody"></tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="adm-card">
+    <h2>Add a Listing</h2>
+    <form id="addForm" class="adm-form" style="grid-template-columns:repeat(3,1fr)">
+      <div><label for="a-id">Reference / Plot No.</label><input id="a-id" required placeholder="e.g. D6"></div>
+      <div><label for="a-cat">Property Type</label><select id="a-cat"><option value="land">Land / Plot</option><option value="house">House</option><option value="apartment">Apartment</option><option value="commercial">Commercial</option></select></div>
+      <div><label for="a-mode">Buy or Rent</label><select id="a-mode"><option value="sale">For Sale</option><option value="rent">For Rent</option></select></div>
+      <div><label for="a-loc">Location</label><select id="a-loc"><option>Datoyili Fushagu</option><option>Gumo</option><option>Wovugu</option><option>Sagnarigu</option><option>Lamashegu</option><option>Nyankpala Road</option></select></div>
+      <div><label for="a-beds">Bedrooms (houses only)</label><input id="a-beds" type="number" min="0" placeholder="—"></div>
+      <div><label for="a-price">Price (GH₵)</label><input id="a-price" type="number" min="0" value="15000"></div>
+      <div><button class="btn btn-navy" type="submit" style="border:none;cursor:pointer;font-family:'Jost',sans-serif;width:100%">Add Listing</button></div>
+    </form>
+    <p style="font-size:13.5px;color:#98a2ac;margin-top:14px">New listings are added with status Available and appear in the public search on this device, under their category and buy/rent filter.</p>
+  </div>
+
+  <div class="adm-card">
+    <h2>Development Status</h2>
+    <div style="overflow-x:auto">
+    <table class="adm-table">
+      <thead><tr><th>Development</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody><tr>
+        <td><strong id="projName"></strong></td>
+        <td><span class="pill avail" id="projStatus"></span></td>
+        <td><button class="mini-btn" id="projBtn" type="button"></button></td>
+      </tr></tbody>
+    </table>
+    </div>
+  </div>
+
+  <div class="adm-card">
+    <h2>Enquiries</h2>
+    <p style="color:var(--mut);font-size:16px;font-weight:300;line-height:1.65">Website enquiries and reservations arrive directly on the company's WhatsApp (054 936 3205), because the enquiry and reserve buttons hand off to WhatsApp. In the live dashboard, each enquiry will also be logged here with the listing reference, so nothing is ever lost.</p>
+  </div>
+</div>
+
+<script src="assets/js/dibeni-store.js"></script>
+<script>
+(function () {
+  var NEXT = { 'Available': 'Reserved', 'Reserved': 'Sold', 'Sold': 'Available' };
+  var NEXTP = { 'Now Selling': 'Selling Fast', 'Selling Fast': 'Sold Out', 'Sold Out': 'Now Selling' };
+  var store = window.DibeNiStore;
+
+  function pillClass(s) { return s === 'Available' ? 'avail' : (s === 'Reserved' ? 'res' : 'sold'); }
+
+  function render() {
+    var data = store.get();
+    var counts = { total: data.plots.length, avail: 0, res: 0, sold: 0 };
+    data.plots.forEach(function (p) {
+      if (p.status === 'Available') counts.avail++;
+      if (p.status === 'Reserved') counts.res++;
+      if (p.status === 'Sold') counts.sold++;
+    });
+    document.getElementById('statChips').innerHTML =
+      '<div class="stat-chip"><b>' + counts.total + '</b>Total listings</div>' +
+      '<div class="stat-chip"><b>' + counts.avail + '</b>Available</div>' +
+      '<div class="stat-chip"><b>' + counts.res + '</b>Reserved</div>' +
+      '<div class="stat-chip"><b>' + counts.sold + '</b>Sold</div>';
+
+    document.getElementById('plotsBody').innerHTML = data.plots.map(function (p, i) {
+      return '<tr><td><strong>' + (p.category === 'land' ? 'Plot ' + p.id : p.id) + '</strong></td><td>' + store.catLabel(p.category) + '</td><td>' + store.modeLabel(p.mode) + '</td><td>' + p.location + '</td><td>' + (p.beds ? p.beds : '—') + '</td><td>' + store.fmt(p.price) + (p.mode === 'rent' ? ' / month' : '') + '</td>' +
+        '<td><span class="pill ' + pillClass(p.status) + '">' + p.status + '</span></td>' +
+        '<td><button class="mini-btn" data-act="status" data-i="' + i + '">Mark ' + NEXT[p.status] + '</button>' +
+        '<button class="mini-btn" data-act="price" data-i="' + i + '">Edit Price</button>' +
+        '<button class="mini-btn danger" data-act="del" data-i="' + i + '">Remove</button></td></tr>';
+    }).join('');
+
+    document.getElementById('projName').textContent = data.project.name;
+    document.getElementById('projStatus').textContent = data.project.status;
+    document.getElementById('projBtn').textContent = 'Mark ' + NEXTP[data.project.status];
+  }
+
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    var data = store.get();
+    var i = Number(btn.getAttribute('data-i'));
+    var act = btn.getAttribute('data-act');
+    if (act === 'status') { data.plots[i].status = NEXT[data.plots[i].status]; }
+    if (act === 'del') { data.plots.splice(i, 1); }
+    if (act === 'price') {
+      var v = prompt('New price in GH₵ for listing ' + data.plots[i].id + ':', data.plots[i].price);
+      if (v !== null && v !== '' && !isNaN(Number(v))) { data.plots[i].price = Number(v); }
+    }
+    store.save();
+    render();
+  });
+
+  document.getElementById('projBtn').addEventListener('click', function () {
+    var data = store.get();
+    data.project.status = NEXTP[data.project.status];
+    store.save();
+    render();
+  });
+
+  document.getElementById('addForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var data = store.get();
+    var bedsVal = document.getElementById('a-beds').value;
+    data.plots.push({
+      id: document.getElementById('a-id').value.trim().toUpperCase(),
+      price: Number(document.getElementById('a-price').value) || 15000,
+      status: 'Available',
+      category: document.getElementById('a-cat').value,
+      mode: document.getElementById('a-mode').value,
+      location: document.getElementById('a-loc').value,
+      beds: bedsVal === '' ? null : Number(bedsVal)
+    });
+    data.plots.sort(function (a, b) { return a.id.localeCompare(b.id, undefined, { numeric: true }); });
+    store.save();
+    render();
+    e.target.reset();
+    document.getElementById('a-price').value = 15000;
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    store.reset();
+    render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>

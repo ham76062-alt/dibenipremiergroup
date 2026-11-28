@@ -43,7 +43,7 @@
       '.sec-head', '.split .img', '.split > div:last-child', '.block',
       '.value', '.svc', '.dev-card', '.mv .panel', '.proposed',
       '.photo-row img', '.gallery figure', '.cta-band > *',
-      '.c-item', '.contact-grid form', '.facts-card', '.feats li',
+      '.c-item', '.contact-grid form', '.facts-card', '.feats li', '.chk-card', '.plot-card', '.adm-card', '.stat-chip',
       '.strip .cell', '.confirm-note', '.filters'
     ];
     var targets = [];
